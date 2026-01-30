@@ -1,77 +1,65 @@
-# PulseLens: Contactless Biometric Diagnostics
+# PulseLens: Computer Vision Biometric Monitor
 
-**PulseLens** is a computer vision application that transforms standard webcams into medical-grade vital signs monitors. By implementing the **Plane-Orthogonal-to-Skin (POS)** algorithm, it extracts photoplethysmographic (rPPG) signals from a user's face to calculate Heart Rate (BPM), Heart Rate Variability (HRV), and Stress Levels in real-time—without any physical contact.
+PulseLens is a contactless vital signs monitor built with Python, OpenCV, and Google MediaPipe. It uses the **Plane-Orthogonal-to-Skin (POS)** algorithm to extract photoplethysmographic (rPPG) signals from a live webcam feed, calculating Heart Rate (BPM), Heart Rate Variability (HRV), and Stress Levels in real-time.
 
-![PulseLens Dashboard](https://via.placeholder.com/800x400?text=PulseLens+Dashboard+Preview)
+This project was developed for the **GDG Lake City Hackathon 2026**.
 
-## 🩺 Core Capabilities
+## Core Features
 
-### 1. Remote Vitals Monitoring
-*   **Heart Rate (BPM)**: Precision tracking using Green-channel FFT analysis (0.7Hz - 3.5Hz bandpass).
-*   **Signal Quality (SNR)**: Real-time confidence scoring based on spectral density.
-*   **Stress Index**: Algo-derived metric based on HRV (SDNN) approximation.
+### 1. Contactless Vitals Tracking
+*   **Heart Rate (BPM)**: Extracted via Green-channel rPPG analysis.
+*   **Signal Processing**: Uses Fast Fourier Transform (FFT) with a 0.7Hz - 3.5Hz bandpass filter to isolate pulse frequencies.
+*   **Resiliency**: Includes a "Contact Sensor Locked" fallback mode that detects finger occlusion when facial ROI is unavailable (e.g. low light).
 
-### 2. "Bio-Sync" Gamification (Human-in-the-Loop)
-PulseLens turns passive monitoring into active therapy.
-*   **Trigger**: If BPM exceeds 100, the system enters **INTERVENTION MODE**.
-*   **Game Loop**: Users must synchronize their breathing with the visual guide to lower their heart rate.
-*   **Win State**: Dropping below 100 BPM unlocks the "Target Achieved" status.
+### 2. Bio-Feedback Loop
+*   **Real-time Intervention**: The system detects high stress (>100 BPM) and triggers a breathing guidance overlay.
+*   **Visual Guide**: A CSS-based animation helps users synchronize breathing to lower their heart rate.
 
-### 3. Automated Clinical Reporting
-*   **Deterministic Logic**: Generates medical reports based on resting heart rate zones (Bradycardia/Normal/Tachycardia).
-*   **Export**: One-click download of `.txt` medical records.
-*   **Privacy**: 100% Local processing. No video data leaves the device.
+### 3. Medical Reporting
+*   **Automated Export**: Generates a standard `.txt` clinical report with timestamps and calculated metrics.
+*   **Privacy First**: All processing is done locally on the CPU. No video data is sent to the cloud.
 
 ---
 
-## 🛠️ Technology Stack
+## Technical Architecture
 
-*   **Google MediaPipe**: Facial Landmark Detection (468 points) & ROI Stabilization.
-*   **OpenCV**: Frame capture, colorspace conversion, and real-time rendering.
-*   **NumPy / SciPy**: Fast Fourier Transform (FFT) & Butterworth Bandpass Filtering.
-*   **Streamlit**: Reactive frontend for the dashboard and session state management.
+*   **Google MediaPipe FaceMesh**: Used for precise 468-point facial landmark detection and ROI (Region of Interest) stabilization.
+*   **OpenCV (cv2)**: Handles frame capture, colorspace conversions (BGR to RGB), and drawing the HUD elements.
+*   **NumPy & SciPy**: Performs the mathematical heavy lifting for signal normalization and Fourier Transforms.
+*   **Streamlit**: Provides the reactive web-based dashboard interface.
 
----
+## Installation
 
-## 🚀 Installation & Setup
+Requires Python 3.8 or higher.
 
-### Prerequisites
-*   Python 3.8+
-*   Webcam (Built-in or USB)
+1.  **Clone the repository**
+2.  **Install dependencies**:
+    ```bash
+    pip install -r requirements.txt
+    ```
+3.  **Run the application**:
+    ```bash
+    streamlit run app.py
+    ```
+    *Alternatively, on Windows, double-click `run_pulse_lens.bat`.*
 
-### 1. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
+## Usage Guide
 
-### 2. Run Application
-```bash
-streamlit run app.py
-```
-
-### 3. Usage
-1.  **Grant Camera Access** when prompted.
-2.  **Stay Still**: Allow the system 5-10 seconds to "LOCK" onto your forehead signal.
-3.  **View Metrics**: Real-time graph shows your raw pulse wave.
-4.  **Test Biofeedback**: Toggle "Force Intervention Mode" in the sidebar to simulate high stress.
+1.  **Launch the App**: The system will initialize the camera and load the Neural Engine.
+2.  **Calibration**: Sit comfortably in well-lit conditions. The status bar will show "CALIBRATING..." as it locks onto the forehead ROI.
+3.  **Monitoring**: Once "OPTIMAL STATE" is reached, real-time BPM and HRV data will populate the graph.
+4.  **Stress Test**: You can toggle "Force Intervention Mode" in the sidebar to test the biofeedback UI.
 
 ---
 
-## 🔬 How It Works (The Algorithm)
+## Algorithms Used
 
-1.  **ROI Extraction**: Using MediaPipe, we isolate the forehead region, which is rich in capillary blood flow but stable against facial expressions.
-2.  **Signal Separation**: We average the RGB pixel values of the ROI for every frame.
-3.  **POS Projection**: The POS algorithm projects the RGB channels onto a plane orthogonal to the skin tone, canceling out motion noise (specular reflection) and isolating the absorption changes caused by blood volume (diffuse reflection).
-4.  **FFT Analysis**: We apply a Fast Fourier Transform to find the dominant frequency in the human pulse range (40-200 BPM).
+**Plane-Orthogonal-to-Skin (POS)**
+We implemented the POS method to improve signal-to-noise ratio. By projecting the RGB channels onto a plane orthogonal to the skin tone vector, we effectively cancel out motion-induced noise (specular reflection) while preserving the blood volume pulse signal (diffuse reflection).
 
----
-
-## 🏆 Hackathon Context
-
-**Theme**: AI for Healthcare
-**Innovation**: Bringing clinical-grade monitoring to consumer hardware using purely software-defined sensors.
-**Google Tech**: Built on **MediaPipe**'s optimized on-device machine learning.
+**Signal Filtering**
+Accessing the raw green channel often results in noise from ambient light 60Hz flicker or respiration. We apply a Butterworth Bandpass Filter (Order 3) to strictly isolate human pulse frequencies (42-210 BPM range).
 
 ---
 
-*PulseLens Technologies © 2026*
+*Developed by Tejas | GDG Lake City Hackathon Submission*

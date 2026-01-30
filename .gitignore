@@ -1,8 +1,8 @@
 __pycache__/
-*.pyc
-.env
-.streamlit/secrets.toml
-venv/
-.DS_Store
-.idea/
+*.py[cod]
+*$py.class
+*.mp4
+*.avi
+.gemini/
 .vscode/
+tmp/
